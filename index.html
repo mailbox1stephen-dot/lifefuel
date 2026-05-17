@@ -109,6 +109,14 @@ input[type=text]:focus,input[type=number]:focus{border-color:var(--teal);box-sha
 .brand-tab{font-size:13px;color:var(--teal-2)}
 .icon-btn{color:var(--txt-3);font-size:19px;padding:6px;border-radius:10px;transition:color .2s,background .2s}
 .icon-btn:active{color:var(--txt);background:var(--card)}
+.topbar-actions{display:flex;align-items:center;gap:4px}
+.cloud-status{color:var(--txt-3);font-size:19px;padding:6px;border-radius:10px;display:inline-flex;transition:color .25s,background .2s}
+.cloud-status:active{background:var(--card)}
+.cloud-status.ok{color:var(--teal-2)}
+.cloud-status.busy{color:var(--teal-2);animation:cloudpulse 1.1s ease-in-out infinite}
+.cloud-status.warn{color:var(--amber-2)}
+.cloud-status.muted{color:var(--txt-3)}
+@keyframes cloudpulse{0%,100%{opacity:1}50%{opacity:.35}}
 .stack{display:flex;flex-direction:column;gap:13px}
 .stack>*{animation:rise .4s ease backwards}
 .stack>*:nth-child(2){animation-delay:.04s}
@@ -166,8 +174,36 @@ input[type=text]:focus,input[type=number]:focus{border-color:var(--teal);box-sha
 }
 .btn-cta:active{transform:scale(.99);background:var(--card)}
 .btn-cta i{color:var(--teal-2)}
+.btn-cta:disabled{opacity:.6;cursor:default}
+.btn-pull{border-color:var(--line-soft);color:var(--txt-2);font-weight:400;margin-top:0}
+.btn-pull:active{background:var(--card-2)}
+.pull-hint{font-size:11px;color:var(--txt-3);text-align:center;margin-top:8px;line-height:1.5}
 
 .screen-intro{font-size:13px;color:var(--txt-2);padding:2px 2px 4px;line-height:1.6}
+
+/* Year calendar */
+.year-head-card{display:flex;align-items:center;justify-content:space-between;padding:13px 16px}
+.yr-nav{color:var(--txt-2);font-size:20px;padding:6px 10px;border-radius:10px;transition:color .2s,background .2s}
+.yr-nav:active{color:var(--txt);background:var(--card-2)}
+.yr-nav:disabled{color:var(--line);cursor:default}
+.yr-title{text-align:center}
+.yr-num{font-family:var(--font-d);font-size:22px;font-weight:600;line-height:1}
+.yr-sub{font-size:11px;color:var(--txt-3);margin-top:4px}
+.heat-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}
+.heat-months{display:grid;grid-auto-flow:column;grid-auto-columns:10px;gap:2px;font-size:9.5px;color:var(--txt-3);margin:0 0 4px 0;width:max-content}
+.heat-months span{text-align:left;white-space:nowrap;overflow:visible}
+.heat-grid{display:grid;grid-template-rows:repeat(7,10px);grid-auto-flow:column;grid-auto-columns:10px;gap:2px;width:max-content}
+.heat-cell{width:10px;height:10px;border-radius:2px;background:var(--track);cursor:pointer}
+.heat-cell.void{background:transparent;cursor:default}
+.heat-cell.l1{background:#5A4A2A}
+.heat-cell.l2{background:#2F4A40}
+.heat-cell.l3{background:#1D9E75}
+.heat-cell.l4{background:#5DCAA5}
+.heat-cell.future{background:var(--line-soft);opacity:.5;cursor:default}
+.heat-cell.sel{outline:2px solid var(--teal-2);outline-offset:1px}
+.heat-legend{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--txt-3);margin-top:14px;justify-content:center}
+.heat-legend .lg{width:11px;height:11px;border-radius:2px;display:inline-block}
+.heat-readout{font-size:12px;color:var(--txt-2);margin-top:12px;text-align:center;min-height:16px}
 
 /* Today sliders */
 .slider-card{padding:16px 16px 18px}
@@ -221,7 +257,8 @@ input[type=text]:focus,input[type=number]:focus{border-color:var(--teal);box-sha
   border-top:1px solid var(--line-soft);
   padding:9px 0 calc(9px + env(safe-area-inset-bottom));
 }
-.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--txt-3);font-size:10px;transition:color .2s}
+.nav-btn{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--txt-3);font-size:10px;transition:color .2s}
+.nav-btn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .nav-btn i{font-size:20px}
 .nav-btn.active{color:var(--teal)}
 .nav-btn:active{transform:scale(.96)}
@@ -303,7 +340,10 @@ input[type=text]:focus,input[type=number]:focus{border-color:var(--teal);box-sha
     <section class="screen" id="screen-overview">
       <header class="topbar">
         <div class="brand"><span class="brand-name">LifeFuel</span><span class="brand-tab">Overview</span></div>
-        <button class="icon-btn" id="open-settings" aria-label="Settings"><i data-ic="settings"></i></button>
+        <div class="topbar-actions">
+          <button class="cloud-status muted" data-cloud aria-label="Sync status"><i data-ic="cloud-off"></i></button>
+          <button class="icon-btn" id="open-settings" aria-label="Settings"><i data-ic="settings"></i></button>
+        </div>
       </header>
 
       <div class="stack" id="overview-stack">
@@ -352,6 +392,8 @@ input[type=text]:focus,input[type=number]:focus{border-color:var(--teal);box-sha
         </div>
 
         <button class="btn-cta" data-go="today"><i data-ic="plus"></i> Log today</button>
+        <button class="btn-cta btn-pull" id="pull-data"><i data-ic="refresh"></i> Pull latest data from cloud</button>
+        <p class="pull-hint" id="pull-hint">&nbsp;</p>
       </div>
     </section>
 
@@ -359,6 +401,7 @@ input[type=text]:focus,input[type=number]:focus{border-color:var(--teal);box-sha
     <section class="screen" id="screen-today" hidden>
       <header class="topbar">
         <div class="brand"><span class="brand-name">LifeFuel</span><span class="brand-tab" id="today-date">Today</span></div>
+        <button class="cloud-status muted" data-cloud aria-label="Sync status"><i data-ic="cloud-off"></i></button>
       </header>
       <div class="stack">
         <p class="screen-intro">Set how today actually went. Honest beats perfect.</p>
@@ -405,6 +448,7 @@ input[type=text]:focus,input[type=number]:focus{border-color:var(--teal);box-sha
     <section class="screen" id="screen-future" hidden>
       <header class="topbar">
         <div class="brand"><span class="brand-name">LifeFuel</span><span class="brand-tab">Future you</span></div>
+        <button class="cloud-status muted" data-cloud aria-label="Sync status"><i data-ic="cloud-off"></i></button>
       </header>
       <div class="stack">
         <p class="screen-intro" id="fut-intro">Projected on your habits so far.</p>
@@ -426,6 +470,7 @@ input[type=text]:focus,input[type=number]:focus{border-color:var(--teal);box-sha
     <section class="screen" id="screen-coach" hidden>
       <header class="topbar">
         <div class="brand"><span class="brand-name">LifeFuel</span><span class="brand-tab">Coach</span></div>
+        <button class="cloud-status muted" data-cloud aria-label="Sync status"><i data-ic="cloud-off"></i></button>
       </header>
       <div class="stack">
         <div class="card coach-card">
@@ -444,10 +489,53 @@ input[type=text]:focus,input[type=number]:focus{border-color:var(--teal);box-sha
       </div>
     </section>
 
+    <!-- YEAR -->
+    <section class="screen" id="screen-year" hidden>
+      <header class="topbar">
+        <div class="brand"><span class="brand-name">LifeFuel</span><span class="brand-tab">Year</span></div>
+        <button class="cloud-status muted" data-cloud aria-label="Sync status"><i data-ic="cloud-off"></i></button>
+      </header>
+      <div class="stack">
+        <div class="card year-head-card">
+          <button class="yr-nav" id="yr-prev" aria-label="Previous year"><i data-ic="chev-left"></i></button>
+          <div class="yr-title"><p class="yr-num" id="yr-label">—</p><p class="yr-sub" id="yr-sub">&nbsp;</p></div>
+          <button class="yr-nav" id="yr-next" aria-label="Next year"><i data-ic="chev-right"></i></button>
+        </div>
+
+        <div class="card">
+          <div class="heat-scroll">
+            <div class="heat-months" id="heat-months"></div>
+            <div class="heat-grid" id="heat-grid"></div>
+          </div>
+          <div class="heat-legend">
+            <span>Tougher</span>
+            <span class="lg" style="background:var(--track)"></span>
+            <span class="lg" style="background:#5A4A2A"></span>
+            <span class="lg" style="background:#2F4A40"></span>
+            <span class="lg" style="background:#1D9E75"></span>
+            <span class="lg" style="background:#5DCAA5"></span>
+            <span>Stronger</span>
+          </div>
+          <p class="heat-readout" id="heat-readout">Tap any day to see its score.</p>
+        </div>
+
+        <div class="grid-2">
+          <div class="card stat-card"><p class="stat-label">Days logged</p><p class="stat-big" id="yr-logged">0</p><p class="stat-foot" id="yr-cover">&nbsp;</p></div>
+          <div class="card stat-card accent-teal"><p class="stat-label">Avg score</p><p class="stat-big" id="yr-avg">—</p><p class="stat-foot" id="yr-best">&nbsp;</p></div>
+        </div>
+        <div class="grid-3">
+          <div class="mini"><p class="mini-num" id="yr-healthy">0</p><p class="mini-cap">healthy days</p></div>
+          <div class="mini"><p class="mini-num" id="yr-longest">0</p><p class="mini-cap">longest streak</p></div>
+          <div class="mini"><p class="mini-num" id="yr-perfect">0</p><p class="mini-cap">90+ days</p></div>
+        </div>
+      </div>
+    </section>
+
     <!-- BOTTOM NAV -->
     <nav class="bottom-nav">
-      <button class="nav-btn active" data-go="overview"><i data-ic="grid"></i><span>Overview</span></button>
+      <button class="nav-btn active" data-go="overview"><i data-ic="grid"></i><span>Home</span></button>
       <button class="nav-btn" data-go="today"><i data-ic="plus"></i><span>Today</span></button>
+      <button class="nav-btn" data-go="year"><i data-ic="calendar"></i><span>Year</span></button>
       <button class="nav-btn" data-go="future"><i data-ic="hourglass"></i><span>Future</span></button>
       <button class="nav-btn" data-go="coach"><i data-ic="spark"></i><span>Coach</span></button>
     </nav>
@@ -462,9 +550,11 @@ input[type=text]:focus,input[type=number]:focus{border-color:var(--teal);box-sha
       <input id="set-age" type="number" inputmode="numeric" min="13" max="100" />
       <div class="divider"></div>
       <p class="field-label">Cloud sync (optional)</p>
-      <p class="field-hint">Paste your Supabase project URL and anon public key to sync across devices. Stored only on this device — never in your code repo. Leave blank to stay fully local &amp; offline.</p>
+      <p class="field-hint">Paste your Supabase project URL and anon public key. Add an account email &amp; password to sync the SAME data across all your devices. Stored only on this device — never in your code repo. Leave all blank to stay fully local &amp; offline.</p>
       <input id="set-sb-url" type="text" placeholder="https://xxxx.supabase.co" autocapitalize="off" autocomplete="off" />
       <input id="set-sb-key" type="text" placeholder="anon public key" autocapitalize="off" autocomplete="off" />
+      <input id="set-sb-email" type="email" placeholder="account email (for cross-device sync)" autocapitalize="off" autocomplete="off" />
+      <input id="set-sb-pwd" type="password" placeholder="account password" autocapitalize="off" autocomplete="off" />
       <p class="sync-status" id="sync-status">Local mode</p>
       <div class="divider"></div>
       <button class="btn-primary" id="save-settings">Save</button>
@@ -489,7 +579,15 @@ input[type=text]:focus,input[type=number]:focus{border-color:var(--teal);box-sha
     spark:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/><circle cx="12" cy="12" r="2.5"/></svg>',
     check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
     x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>',
-    alert:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6A2 2 0 0 0 22 18L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>'
+    alert:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6A2 2 0 0 0 22 18L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>',
+    'cloud-check':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 19a4.5 4.5 0 0 1-.5-9 5.5 5.5 0 0 1 10.6-1.5A3.7 3.7 0 0 1 17.5 19H7Z"/><path d="M9.5 13.4l1.9 1.9 3.4-3.8"/></svg>',
+    'cloud-up':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 19a4.5 4.5 0 0 1-.5-9 5.5 5.5 0 0 1 10.6-1.5A3.7 3.7 0 0 1 17.5 19H7Z"/><path d="M12 16.5v-4M10 14l2-2 2 2"/></svg>',
+    'cloud-off':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 19a4.5 4.5 0 0 1-.5-9 5.5 5.5 0 0 1 8.3-2.4"/><path d="M17 19a3.7 3.7 0 0 0 2.3-6.6"/><path d="M3 3l18 18"/></svg>',
+    'cloud-alert':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 19a4.5 4.5 0 0 1-.5-9 5.5 5.5 0 0 1 10.6-1.5A3.7 3.7 0 0 1 17.5 19H7Z"/><path d="M12 11.5v2.5M12 16.5h.01"/></svg>',
+    calendar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M3.5 9.5h17M8 3.5v3M16 3.5v3"/></svg>',
+    'chev-left':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>',
+    'chev-right':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',
+    refresh:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11A8 8 0 0 0 6.3 6.3L3 9.5M3 4v5.5h5.5M4 13a8 8 0 0 0 13.7 4.7L21 14.5M21 20v-5.5h-5.5"/></svg>'
   };
   function paintIcons(root){
     (root||document).querySelectorAll('i[data-ic]').forEach(function(el){
@@ -498,15 +596,16 @@ input[type=text]:focus,input[type=number]:focus{border-color:var(--teal);box-sha
   }
 
   // ---------- storage ----------
-  var K={profile:'lf_profile',logs:'lf_logs',game:'lf_game',sb:'lf_sb'};
+  var K={profile:'lf_profile',logs:'lf_logs',game:'lf_game',sb:'lf_sb',pending:'lf_pending'};
   function load(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}}
   function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
 
   var profile=load(K.profile,null);
-  var logs=load(K.logs,{});           // { 'YYYY-MM-DD': {food,water,sleep,exercise,gate} }
+  var logs=load(K.logs,{});           // { 'YYYY-MM-DD': {food,water,sleep,exercise,gate,u} }  u = local update ms
   var game=load(K.game,{xp:0});
   var sbCfg=load(K.sb,null);
-  var sb=null;
+  var pending=load(K.pending,{});     // { 'YYYY-MM-DD': true }  days awaiting cloud push
+  var sb=null, sbUid=null, authMode=null, syncing=false, lastSync=null, syncMsg='Local mode', syncCls='';
 
   // ---------- date helpers ----------
   function today(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
@@ -588,12 +687,13 @@ input[type=text]:focus,input[type=number]:focus{border-color:var(--teal);box-sha
   }
   function go(name){
     current=name;
-    ['overview','today','future','coach'].forEach(function(s){
+    ['overview','today','year','future','coach'].forEach(function(s){
       qs('#screen-'+s).hidden=(s!==name);
     });
     qsa('.nav-btn').forEach(function(b){ b.classList.toggle('active',b.getAttribute('data-go')===name); });
     if(name==='overview') renderOverview();
     if(name==='today') renderToday();
+    if(name==='year') renderYear();
     if(name==='future') renderFuture();
     if(name==='coach') renderCoach();
     window.scrollTo(0,0);
@@ -643,6 +743,7 @@ input[type=text]:focus,input[type=number]:focus{border-color:var(--teal);box-sha
     }
     var st=streakCount();
     qs('#ov-streak').textContent=st>0?st+'-day healthy streak — keep it alive':'Start a streak today';
+    renderPull();
   }
 
   // ---------- TODAY ----------
@@ -760,6 +861,94 @@ input[type=text]:focus,input[type=number]:focus{border-color:var(--teal);box-sha
   }
   function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
 
+  // ---------- YEAR calendar (heatmap) ----------
+  var yrView=new Date().getFullYear(), yrSel=null;
+  function dkey(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+  function scoreLevel(s){ if(s==null) return ''; if(s>=85) return 'l4'; if(s>=70) return 'l3'; if(s>=45) return 'l2'; return 'l1'; }
+  function renderYear(){
+    var now=new Date(), nowKey=dkey(now), thisYr=now.getFullYear();
+    qs('#yr-label').textContent=yrView;
+    qs('#yr-next').disabled = yrView>=thisYr;
+    var firstYear=thisYr;
+    Object.keys(logs).forEach(function(k){ var y=+k.slice(0,4); if(y<firstYear) firstYear=y; });
+    qs('#yr-prev').disabled = yrView<=firstYear;
+
+    // build grid: columns = weeks (Sunday-started), rows = Sun..Sat
+    var jan1=new Date(yrView,0,1);
+    var start=new Date(jan1); start.setDate(jan1.getDate()-jan1.getDay()); // back to Sunday
+    var dec31=new Date(yrView,11,31);
+    var grid=qs('#heat-grid'); grid.innerHTML='';
+    var months=qs('#heat-months'); months.innerHTML='';
+    var weekCount=0, monthFirstWeek={};
+    var cur=new Date(start);
+    while(cur<=dec31 || cur.getDay()!==0){
+      for(var r=0;r<7;r++){
+        var cell=document.createElement('div');
+        var inYear=(cur.getFullYear()===yrView);
+        if(!inYear){ cell.className='heat-cell void'; }
+        else {
+          var k=dkey(cur);
+          if(k>nowKey){ cell.className='heat-cell future'; }
+          else {
+            var sc=logs[k]?scoreDay(logs[k]):null;
+            cell.className='heat-cell'+(sc!=null?(' '+scoreLevel(sc)):'');
+            cell.setAttribute('data-d',k);
+            if(sc!=null) cell.setAttribute('data-s',sc);
+          }
+          var mo=cur.getMonth();
+          if(monthFirstWeek[mo]===undefined) monthFirstWeek[mo]=weekCount;
+        }
+        grid.appendChild(cell);
+        cur.setDate(cur.getDate()+1);
+      }
+      weekCount++;
+      if(cur>dec31 && cur.getDay()===0) break;
+    }
+    grid.style.gridTemplateColumns='repeat('+weekCount+',10px)';
+    var MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    months.style.gridTemplateColumns='repeat('+weekCount+',10px)';
+    for(var m=0;m<12;m++){
+      var sp=document.createElement('span');
+      if(monthFirstWeek[m]!==undefined){ sp.textContent=MN[m]; sp.style.gridColumn=(monthFirstWeek[m]+1)+' / span 1'; }
+      months.appendChild(sp);
+    }
+
+    // stats for the year
+    var logged=0,sum=0,best=0,healthy=0,perfect=0,longest=0,run=0;
+    var d=new Date(yrView,0,1);
+    for(; d<=dec31; d.setDate(d.getDate()+1)){
+      var kk=dkey(d), l=logs[kk];
+      if(l){ var s=scoreDay(l); logged++; sum+=s; if(s>best)best=s;
+        healthy+=healthyHours(s); if(s>=90)perfect++;
+        if(s>=60){ run++; if(run>longest)longest=run; } else run=0;
+      } else run=0;
+    }
+    qs('#yr-logged').textContent=logged;
+    var daysInYr=((yrView%4===0&&yrView%100!==0)||yrView%400===0)?366:365;
+    qs('#yr-cover').textContent=logged?Math.round(logged/(yrView===thisYr?dayOfYear(now):daysInYr)*100)+'% of days':'nothing logged yet';
+    qs('#yr-avg').textContent=logged?Math.round(sum/logged):'—';
+    qs('#yr-best').textContent=logged?'best day '+best:'\u00a0';
+    qs('#yr-healthy').textContent=(healthy>=0?'+':'')+Math.round(healthy/16);
+    qs('#yr-longest').textContent=longest;
+    qs('#yr-perfect').textContent=perfect;
+    qs('#yr-sub').textContent=logged?logged+' day'+(logged===1?'':'s')+' shaped':'start logging to fill the year';
+    qs('#heat-readout').textContent='Tap any day to see its score.';
+    yrSel=null;
+
+    qsa('.heat-cell[data-d]').forEach(function(c){
+      c.addEventListener('click',function(){
+        qsa('.heat-cell.sel').forEach(function(x){x.classList.remove('sel');});
+        c.classList.add('sel'); yrSel=c.getAttribute('data-d');
+        var s=c.getAttribute('data-s');
+        var nice=new Date(yrSel+'T00:00:00').toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
+        qs('#heat-readout').textContent = s!=null ? (nice+' — score '+s+' · '+rewardText(healthyHours(+s)))
+                                                  : (nice+' — no log');
+      });
+    });
+  }
+  function dayOfYear(d){ var s=new Date(d.getFullYear(),0,0); return Math.floor((d-s)/86400000); }
+
+
   // ---------- onboarding ----------
   function projectFromAge(age){
     var baseRem=Math.max(0,BASE_LIFESPAN-age);
@@ -799,9 +988,11 @@ input[type=text]:focus,input[type=number]:focus{border-color:var(--teal);box-sha
         name:(qs('#ob-name').value||'').trim(),
         age:parseInt(qs('#ob-age').value,10)||50,
         protect:sel?sel.getAttribute('data-val'):'Simply more good years',
-        created:today()
+        created:today(),
+        u:Date.now()
       };
       save(K.profile,profile);
+      pushProfile();
       showMain();
     });
     showStep(0);
@@ -812,14 +1003,66 @@ input[type=text]:focus,input[type=number]:focus{border-color:var(--teal);box-sha
     qs('#set-age').value=profile?profile.age:'';
     qs('#set-sb-url').value=sbCfg?sbCfg.url:'';
     qs('#set-sb-key').value=sbCfg?sbCfg.key:'';
+    qs('#set-sb-email').value=sbCfg&&sbCfg.email?sbCfg.email:'';
+    qs('#set-sb-pwd').value=sbCfg&&sbCfg.pwd?sbCfg.pwd:'';
     updateSyncStatus();
     qs('#settings-sheet').hidden=false;
   }
+  function fmtStamp(t){
+    try{ return new Date(t).toLocaleString(undefined,{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}); }
+    catch(e){ return new Date(t).toLocaleString(); }
+  }
   function updateSyncStatus(){
     var el=qs('#sync-status');
-    if(sb){ el.textContent='Cloud sync active'; el.className='sync-status ok'; }
-    else if(sbCfg){ el.textContent='Configured — reload to connect'; el.className='sync-status'; }
-    else { el.textContent='Local mode (offline, this device only)'; el.className='sync-status'; }
+    if(el){
+      var msg=syncMsg;
+      if(syncCls==='ok' && lastSync){
+        msg+=' · last updated '+fmtStamp(lastSync);
+        if(pendingCount()>0) msg='Synced · '+pendingCount()+' change(s) waiting';
+      }
+      el.textContent=msg;
+      el.className='sync-status'+(syncCls?(' '+syncCls):'');
+    }
+    renderCloud();
+    renderPull();
+  }
+  function renderCloud(){
+    var state, icon, title;
+    if(!sbCfg){ state='muted'; icon='cloud-off'; title='Local only — tap to set up cloud sync'; }
+    else if(syncCls==='err'){ state='warn'; icon='cloud-alert'; title=syncMsg; }
+    else if(!sb){ state='muted'; icon='cloud-off'; title=syncMsg||'Not connected'; }
+    else if(/connect|sync/i.test(syncMsg) && syncCls!=='ok'){ state='busy'; icon='cloud-up'; title='Syncing…'; }
+    else if(!navigator.onLine){ state='warn'; icon='cloud-up'; title='Offline — '+pendingCount()+' change(s) queued'; }
+    else if(pendingCount()>0){ state='busy'; icon='cloud-up'; title=pendingCount()+' change(s) uploading'; }
+    else { state='ok'; icon='cloud-check';
+      title=(authMode==='account'?'Synced across all devices':'Synced (this device only — add an account email to sync devices)')
+            +(lastSync?(' · last updated '+fmtStamp(lastSync)):' · no sync yet'); }
+    qsa('[data-cloud]').forEach(function(b){
+      b.className='cloud-status '+state;
+      b.setAttribute('title',title);
+      b.setAttribute('aria-label','Sync status: '+title);
+      var ic=b.querySelector('i[data-ic]');
+      if(ic){ ic.setAttribute('data-ic',icon); ic.innerHTML=ICONS[icon]||''; }
+    });
+  }
+  function renderPull(){
+    var btn=qs('#pull-data'), hint=qs('#pull-hint');
+    if(!btn) return;
+    if(!sbCfg){ btn.innerHTML='<i data-ic="refresh"></i> Set up cloud sync'; hint.textContent='Currently local only — no cloud to pull from.'; }
+    else if(!sb){ btn.innerHTML='<i data-ic="refresh"></i> Reconnect & pull latest'; hint.textContent=syncMsg; }
+    else if(lastSync){ btn.innerHTML='<i data-ic="refresh"></i> Pull latest data from cloud'; hint.textContent='Last updated '+fmtStamp(lastSync)+(authMode==='account'?' · all devices':' · this device only'); }
+    else { btn.innerHTML='<i data-ic="refresh"></i> Pull latest data from cloud'; hint.textContent='Not synced yet — tap to pull.'; }
+    paintIcons(btn);
+  }
+  var pulling=false;
+  function manualPull(){
+    if(pulling) return;
+    if(!sbCfg){ openSettings(); return; }
+    pulling=true;
+    var btn=qs('#pull-data'); if(btn){ btn.disabled=true; btn.innerHTML='<i data-ic="refresh"></i> Pulling…'; paintIcons(btn); }
+    var done=function(){ pulling=false; if(btn) btn.disabled=false; renderOverview(); };
+    if(!sb){ setSync('Connecting…',''); initSupabase().then(done); }
+    else { setSync('Syncing…',''); reconcile().then(done); }
   }
   function bindSettings(){
     qs('#open-settings').addEventListener('click',openSettings);
@@ -827,83 +1070,235 @@ input[type=text]:focus,input[type=number]:focus{border-color:var(--teal);box-sha
     qs('#settings-sheet').addEventListener('click',function(e){ if(e.target===this) this.hidden=true; });
     qs('#save-settings').addEventListener('click',function(){
       var age=parseInt(qs('#set-age').value,10);
-      if(age>=13&&age<=100&&profile){ profile.age=age; save(K.profile,profile); }
+      if(age>=13&&age<=100&&profile){ profile.age=age; profile.u=Date.now(); save(K.profile,profile); pushProfile(); }
       var url=qs('#set-sb-url').value.trim(), key=qs('#set-sb-key').value.trim();
-      if(url&&key){ sbCfg={url:url,key:key}; save(K.sb,sbCfg); }
+      var email=qs('#set-sb-email').value.trim(), pwd=qs('#set-sb-pwd').value;
+      var oldSig=sbCfg?(sbCfg.url+'|'+sbCfg.key+'|'+(sbCfg.email||'')+'|'+(sbCfg.pwd||'')):'';
+      var newSig=url+'|'+key+'|'+email+'|'+pwd;
+      var changed=(oldSig!==newSig);
+      if(url&&key){ sbCfg={url:url,key:key,email:email||null,pwd:pwd||null}; save(K.sb,sbCfg); }
       else if(!url&&!key){ sbCfg=null; localStorage.removeItem(K.sb); }
       qs('#settings-sheet').hidden=true;
-      initSupabase().then(function(){ updateSyncStatus(); go(current); });
+      if(changed){ setSync('Connecting…',''); initSupabase().then(function(){ go(current); }); }
+      else { updateSyncStatus(); go(current); }
     });
     qs('#reset-data').addEventListener('click',function(){
-      if(confirm('Erase all LifeFuel data on this device? This cannot be undone.')){
-        [K.profile,K.logs,K.game,K.sb].forEach(function(k){localStorage.removeItem(k);});
+      if(!confirm('Erase all LifeFuel data on this device? This cannot be undone.')) return;
+      var msg='Local data erased.';
+      if(sb){
+        msg='Local data erased. Note: data already synced to your Supabase cloud still exists there.';
+      }
+      var done=false;
+      function finish(){
+        if(done) return; done=true;
+        // clear our keys + any Supabase auth session this device created
+        [K.profile,K.logs,K.game,K.sb,K.pending].forEach(function(k){localStorage.removeItem(k);});
+        try{
+          Object.keys(localStorage).forEach(function(k){
+            if(k.indexOf('sb-')===0 || k.indexOf('supabase')>-1) localStorage.removeItem(k);
+          });
+        }catch(e){}
+        alert(msg);
         location.reload();
       }
+      if(sb && sb.auth && sb.auth.signOut){
+        sb.auth.signOut().then(finish).catch(finish);
+        setTimeout(finish,1500);     // don't hang if signOut stalls
+      } else { finish(); }
     });
   }
 
-  // ---------- Supabase (optional) ----------
+  // ---------- Supabase: offline-first two-way sync ----------
+  function ms(iso){ var t=Date.parse(iso); return isNaN(t)?0:t; }
+  function setSync(msg,cls){ syncMsg=msg; syncCls=cls||''; updateSyncStatus(); }
+  function pendingCount(){ return Object.keys(pending).length; }
+
   function initSupabase(){
     return new Promise(function(resolve){
-      sb=null;
-      if(!sbCfg||!window.supabase){ resolve(); return; }
+      sb=null; sbUid=null;
+      if(!sbCfg){ setSync('Local mode (offline, this device only)',''); resolve(); return; }
+      if(!window.supabase){ setSync('Offline — cloud library not loaded',''); resolve(); return; }
+      setSync('Connecting…','');
       try{
-        var client=window.supabase.createClient(sbCfg.url,sbCfg.key);
+        var client=window.supabase.createClient(sbCfg.url,sbCfg.key,{auth:{persistSession:true,autoRefreshToken:true}});
+        function authFail(m){ sb=null; sbUid=null; authMode=null; setSync(m,'err'); resolve(); }
+        function finishAuth(user,mode){ sb=client; sbUid=user.id; authMode=mode; reconcile().then(resolve); }
+        function lc(e){ return ((e&&(e.message||e.error_description))||'').toLowerCase(); }
+
+        function doAnon(){
+          client.auth.signInAnonymously().then(function(res){
+            if(res&&res.error){ var em=lc(res.error);
+              if(em.indexOf('anonymous')>-1||em.indexOf('disabled')>-1||em.indexOf('not enabled')>-1)
+                authFail('Enable Anonymous sign-ins in Supabase → Authentication → Providers');
+              else if(em.indexOf('invalid')>-1||em.indexOf('api key')>-1||em.indexOf('jwt')>-1)
+                authFail('Invalid Supabase URL or anon key — re-check both');
+              else authFail('Sign-in failed: '+(res.error.message||'unknown'));
+              return;
+            }
+            if(res&&res.data&&res.data.user) finishAuth(res.data.user,'anon');
+            else authFail('Enable Anonymous sign-ins in Supabase → Authentication → Providers');
+          }).catch(function(){ authFail('Could not connect — staying local'); });
+        }
+        function doAccount(){
+          client.auth.signInWithPassword({email:sbCfg.email,password:sbCfg.pwd}).then(function(res){
+            if(res&&res.error){
+              var em=lc(res.error);
+              if(em.indexOf('email not confirmed')>-1){
+                authFail('Confirm your account email, or disable “Confirm email” in Supabase → Authentication → Sign In / Providers'); return;
+              }
+              if(em.indexOf('invalid login')>-1||em.indexOf('invalid')>-1||em.indexOf('not found')>-1){
+                // account may not exist yet — create it
+                client.auth.signUp({email:sbCfg.email,password:sbCfg.pwd}).then(function(su){
+                  if(su&&su.error){ var sm=lc(su.error);
+                    if(sm.indexOf('already')>-1||sm.indexOf('registered')>-1) authFail('Wrong password for this account email');
+                    else authFail('Account error: '+(su.error.message||'unknown'));
+                    return;
+                  }
+                  if(su.data&&su.data.session&&su.data.session.user){ finishAuth(su.data.session.user,'account'); return; }
+                  client.auth.signInWithPassword({email:sbCfg.email,password:sbCfg.pwd}).then(function(r2){
+                    if(r2&&r2.data&&r2.data.user&&r2.data.session) finishAuth(r2.data.user,'account');
+                    else authFail('Account created — confirm the email, or disable “Confirm email” in Supabase Auth, then reopen');
+                  }).catch(function(){ authFail('Account created — check email-confirmation setting in Supabase'); });
+                }).catch(function(){ authFail('Could not create account — check URL/anon key'); });
+                return;
+              }
+              if(em.indexOf('api key')>-1||em.indexOf('jwt')>-1) authFail('Invalid Supabase URL or anon key — re-check both');
+              else authFail('Sign-in failed: '+(res.error.message||'unknown'));
+              return;
+            }
+            if(res&&res.data&&res.data.user) finishAuth(res.data.user,'account');
+            else authFail('Sign-in failed — check account email & password');
+          }).catch(function(){ authFail('Could not reach Supabase auth'); });
+        }
+
         client.auth.getSession().then(function(r){
-          var have=r&&r.data&&r.data.session;
-          var p=have?Promise.resolve({data:r.data}):client.auth.signInAnonymously();
-          p.then(function(){ sb=client; pullCloud().then(resolve); }).catch(function(){ resolve(); });
-        }).catch(function(){ resolve(); });
-      }catch(e){ resolve(); }
+          var sess=r&&r.data&&r.data.session;
+          if(sess&&sess.user){ finishAuth(sess.user, sess.user.email?'account':'anon'); return; }
+          if(sbCfg.email&&sbCfg.pwd) doAccount(); else doAnon();
+        }).catch(function(){ sb=null; setSync('Could not reach Supabase — staying local','err'); resolve(); });
+      }catch(e){ sb=null; setSync('Bad Supabase URL/key — staying local','err'); resolve(); }
     });
   }
-  function pullCloud(){
+
+  // Pull cloud, merge by newest, queue local-newer, push everything outstanding.
+  function reconcile(){
     return new Promise(function(resolve){
       if(!sb){ resolve(); return; }
-      sb.from('daily_logs').select('*').then(function(r){
-        if(r&&r.data&&r.data.length){
-          r.data.forEach(function(row){
-            logs[row.log_date]={food:row.food,water:row.water,sleep:row.sleep,exercise:row.exercise,gate:!!row.food_gate};
-          });
-          save(K.logs,logs);
-        }
-        sb.from('profiles').select('*').limit(1).then(function(pr){
-          if(pr&&pr.data&&pr.data.length){
-            var row=pr.data[0];
-            if(!profile) profile={};
-            profile.age=row.chrono_age||profile.age;
-            profile.name=row.name||profile.name;
-            save(K.profile,profile);
+      setSync('Syncing…','');
+      sb.from('daily_logs').select('*').order('log_date',{ascending:true}).range(0,99999).then(function(r){
+        var cloud={};
+        if(r&&r.data){ r.data.forEach(function(row){ cloud[row.log_date]=row; }); }
+        // 1. cloud -> local where cloud is newer/only
+        Object.keys(cloud).forEach(function(d){
+          var c=cloud[d], cu=ms(c.updated_at), lu=(logs[d]&&logs[d].u)||0;
+          if(!logs[d] || cu>lu){
+            logs[d]={food:c.food,water:c.water,sleep:c.sleep,exercise:c.exercise,gate:!!c.food_gate,u:cu||Date.now()};
           }
-          resolve();
-        }).catch(resolve);
+        });
+        // 2. local -> queue where local is newer/only (this pushes existing history on first connect)
+        Object.keys(logs).forEach(function(d){
+          var c=cloud[d], lu=(logs[d].u)||0, cu=c?ms(c.updated_at):-1;
+          if(!c || lu>cu){ pending[d]=true; }
+        });
+        save(K.logs,logs); save(K.pending,pending);
+        syncProfileGame().then(function(){
+          flushPending().then(function(){
+            lastSync=Date.now();
+            var scope=authMode==='account'?' (all devices)':' (this device only)';
+            setSync('Synced · '+pendingCount()+' queued'+scope,'ok');
+            if(pendingCount()===0) setSync('Synced ✓'+scope,'ok');
+            if(current) go(current);
+            resolve();
+          });
+        });
+      }).catch(function(){ setSync('Sync error — changes kept locally','err'); resolve(); });
+    });
+  }
+
+  function syncProfileGame(){
+    return new Promise(function(resolve){
+      if(!sb||!sbUid){ resolve(); return; }
+      sb.from('profiles').select('*').eq('id',sbUid).maybeSingle().then(function(pr){
+        var row=pr&&pr.data;
+        var lpu=(profile&&profile.u)||0, cpu=row?ms(row.updated_at):-1;
+        if(row && cpu>lpu){
+          if(!profile) profile={};
+          profile.age=row.chrono_age||profile.age;
+          profile.name=row.name||profile.name;
+          profile.protect=row.protect||profile.protect;
+          profile.u=cpu; save(K.profile,profile);
+        } else if(profile){
+          pushProfile();
+        }
+        // XP is derived from the merged log set — recompute, never blindly trust either side
+        game.xp=computeXp(); save(K.game,game);
+        pushGame(); resolve();
       }).catch(resolve);
     });
   }
-  function pushDay(date,l){
-    if(!sb) return;
-    sb.auth.getUser().then(function(u){
-      var uid=u&&u.data&&u.data.user&&u.data.user.id; if(!uid) return;
-      sb.from('daily_logs').upsert({
-        user_id:uid, log_date:date, food:l.food, water:l.water,
-        sleep:l.sleep, exercise:l.exercise, food_gate:l.gate
-      },{onConflict:'user_id,log_date'}).then(function(){}).catch(function(){});
-      sb.from('profiles').upsert({
-        id:uid, name:profile?profile.name:'', chrono_age:profile?profile.age:null
-      }).then(function(){}).catch(function(){});
+
+  function flushPending(){
+    return new Promise(function(resolve){
+      if(!sb||!sbUid){ resolve(); return; }
+      var days=Object.keys(pending);
+      if(!days.length){ resolve(); return; }
+      if(!navigator.onLine){ setSync('Offline — '+days.length+' change(s) queued',''); resolve(); return; }
+      syncing=true;
+      var rows=days.map(function(d){
+        var l=logs[d]; if(!l) return null;
+        return {user_id:sbUid,log_date:d,food:l.food,water:l.water,sleep:l.sleep,
+                exercise:l.exercise,food_gate:!!l.gate,
+                updated_at:new Date(l.u||Date.now()).toISOString()};
+      }).filter(Boolean);
+      sb.from('daily_logs').upsert(rows,{onConflict:'user_id,log_date'}).then(function(res){
+        syncing=false;
+        if(res&&res.error){ setSync('Upload failed — kept locally, will retry','err'); resolve(); return; }
+        days.forEach(function(d){ delete pending[d]; });
+        save(K.pending,pending);
+        lastSync=Date.now();
+        setSync('Synced ✓','ok');
+        resolve();
+      }).catch(function(){ syncing=false; setSync('Upload failed — will retry','err'); resolve(); });
     });
   }
 
+  function pushProfile(){
+    if(!sb||!sbUid||!profile) return;
+    sb.from('profiles').upsert({
+      id:sbUid, name:profile.name||'', chrono_age:profile.age||null,
+      protect:profile.protect||null, updated_at:new Date(profile.u||Date.now()).toISOString()
+    }).then(function(){}).catch(function(){});
+  }
+  function pushGame(){
+    if(!sb||!sbUid) return;
+    sb.from('game_state').upsert({
+      user_id:sbUid, xp:game.xp||0, updated_at:new Date().toISOString()
+    }).then(function(){}).catch(function(){});
+  }
+
+  function syncNow(){
+    if(sb&&sbUid){ flushPending(); }
+  }
+
   // ---------- save a day ----------
+  function computeXp(){
+    var x=0;
+    Object.keys(logs).forEach(function(k){ x+=Math.max(0,scoreDay(logs[k])||0); });
+    return x;
+  }
   function saveToday(){
     var l=readToday();
+    l.u=Date.now();
     logs[today()]=l;
     save(K.logs,logs);
-    game.xp=(game.xp||0)+Math.max(0,scoreDay(l));
+    game.xp=computeXp();                 // derived from all logs — idempotent on re-save
     save(K.game,game);
-    pushDay(today(),l);
-    var toast=qs('#saved-toast'); toast.hidden=false;
-    setTimeout(function(){ toast.hidden=true; go('overview'); },900);
+    pending[today()]=true; save(K.pending,pending);
+    if(sb&&sbUid){ flushPending().then(function(){ pushGame(); }); }
+    var toast=qs('#saved-toast');
+    toast.textContent = (sb&&sbUid) ? (navigator.onLine?'Saved — syncing to cloud…':'Saved — will sync when back online') : 'Saved — your timeline updated.';
+    toast.hidden=false;
+    setTimeout(function(){ toast.hidden=true; if(current==='today') go('overview'); },950);
   }
 
   // ---------- bind ----------
@@ -918,6 +1313,10 @@ input[type=text]:focus,input[type=number]:focus{border-color:var(--teal);box-sha
     });
     qs('#s-gate').addEventListener('change',liveToday);
     qs('#save-day').addEventListener('click',saveToday);
+    qs('#pull-data').addEventListener('click',manualPull);
+    qs('#yr-prev').addEventListener('click',function(){ if(!this.disabled){ yrView--; renderYear(); } });
+    qs('#yr-next').addEventListener('click',function(){ if(!this.disabled){ yrView++; renderYear(); } });
+    qsa('[data-cloud]').forEach(function(b){ b.addEventListener('click',openSettings); });
     bindSettings();
   }
 
@@ -934,6 +1333,13 @@ input[type=text]:focus,input[type=number]:focus{border-color:var(--teal);box-sha
   }
   if(document.readyState!=='loading') boot();
   else document.addEventListener('DOMContentLoaded',boot);
+
+  // retry queued uploads when the network or app comes back
+  window.addEventListener('online', function(){ if(sb&&sbUid){ setSync('Back online — syncing…',''); flushPending(); } });
+  window.addEventListener('offline', function(){ if(sbCfg){ setSync('Offline — '+pendingCount()+' change(s) queued',''); } });
+  document.addEventListener('visibilitychange', function(){
+    if(document.visibilityState==='visible' && sb && sbUid && pendingCount()>0){ flushPending(); }
+  });
 
 })();
 
